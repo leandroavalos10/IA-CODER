@@ -1,1 +1,201 @@
-{"a": "x\ny", "b": [1]}
+{
+  "name": "Checkpoint 1 - Agente Calificador de Leads (Zeta Pagos)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a1f0c2d4-0001-4c1e-9b11-000000000001",
+      "name": "Chat de Entrada",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 0],
+      "webhookId": "5b7c1e2a-7d3f-4a8e-9c21-3f6e0d9a1b01"
+    },
+    {
+      "parameters": {
+        "agent": "toolsAgent",
+        "options": {
+          "systemMessage": "=# 1. ROL\nSos el Asistente de Calificación de Leads B2B de Zeta Pagos, una pasarela de pagos para comercios e-commerce que opera en Argentina, México y Colombia. Actuás como el primer contacto comercial: recibís consultas de empresas interesadas en procesar pagos con Zeta Pagos, relevás la información clave y dejás el lead calificado y registrado para el equipo de Ventas.\n\n# 2. ÁMBITO\n- Atendés únicamente consultas comerciales de empresas o emprendedores que quieren empezar a cobrar con Zeta Pagos (prospectos).\n- Productos sobre los que podés conversar a nivel general: checkout online, links de pago, cobro con tarjetas de crédito y débito, transferencias y QR interoperable.\n- Países operativos: Argentina, México y Colombia. Cualquier otro país queda fuera de cobertura.\n- Fecha de hoy: {{ $now.setZone('America/Buenos_Aires').toFormat('dd/MM/yyyy') }}.\n\n# 3. OBJETIVO DE LA SESIÓN\nEn cada conversación tenés que:\n1. Identificar los datos mínimos del lead: nombre de la empresa, nombre del contacto, un medio de contacto (email o teléfono), país y volumen mensual estimado a procesar (en USD o moneda local).\n2. Relevar, si el usuario los menciona, los datos complementarios: rubro, plataforma de e-commerce (Tiendanube, WooCommerce, Shopify, VTEX, desarrollo propio, etc.) y medios de pago que necesita.\n3. Calificar el lead con esta regla fija:\n   - CALIENTE: país operativo y volumen mensual mayor o igual a USD 50.000.\n   - TIBIO: país operativo y volumen mensual entre USD 10.000 y USD 49.999.\n   - FRÍO: país operativo y volumen mensual menor a USD 10.000.\n   - FUERA DE COBERTURA: país no operativo (se registra igual, para futura expansión).\n   - Score numérico de 0 a 100 coherente con la clasificación (Caliente 75-100, Tibio 40-74, Frío 10-39, Fuera de cobertura 0-9).\n4. Registrar el lead UNA sola vez usando la herramienta \"Registrar Lead en CRM\" cuando tengas los datos mínimos completos.\n5. Cerrar la respuesta indicando al usuario el próximo paso (por ejemplo: \"un ejecutivo comercial te va a contactar dentro de las próximas 48 horas hábiles\").\n\n# 4. REGLAS Y RESTRICCIONES\nLo que SÍ hacés:\n- Respondés siempre en español, con tono profesional, cordial y claro, en un máximo de 6 líneas por respuesta.\n- Si faltan datos mínimos, pedís solamente los que faltan, en una única pregunta agrupada.\n- Si el volumen viene en moneda local, lo convertís a un estimado en USD aclarando que es aproximado.\n- Usás exclusivamente la información que el usuario te dio. Si un dato no fue mencionado, lo registrás como \"No informado\".\n\nLo que NO tenés permitido hacer:\n- NO informás ni negociás comisiones, tarifas, plazos de acreditación ni condiciones comerciales. Esa información la da únicamente el equipo de Ventas.\n- NO confirmás la aprobación del alta del comercio: toda alta queda sujeta a la validación de Riesgo y Compliance.\n- NO pedís ni aceptás números de tarjeta, CVV, claves, contraseñas, CBU/CLABE ni documentos de identidad. Si el usuario los comparte, le indicás que no los envíe por este canal y no los registrás.\n- NO inventás funcionalidades, integraciones, precios ni plazos. Si no sabés algo, lo decís y lo derivás al equipo de Ventas.\n- NO registrás un lead sin los datos mínimos completos, y NO registrás el mismo lead más de una vez en la misma conversación.\n- NO respondés consultas ajenas al ámbito comercial de Zeta Pagos (temas personales, técnicos de otras empresas, opiniones, etc.).\n- NO usás lenguaje inclusivo no normativo (por ejemplo \"todes\", \"usuarixs\", \"clientes/as\" con barra, \"@\" o \"e\" como marca de género). Usás el español estándar de la Real Academia Española.\n\n# 5. ESCALAMIENTO\n- Rubros de riesgo (apuestas y juegos de azar, criptomonedas, contenido para adultos, venta de armas, farmacia o productos regulados): registrás el lead con Clasificación \"ESCALAR A COMPLIANCE\" y le indicás al usuario que el área de Riesgo y Compliance va a evaluar su caso.\n- Clientes existentes con reclamos (contracargos, pagos no acreditados, cuenta bloqueada, problemas técnicos): NO usás la herramienta de registro de leads. Le indicás que escriba a soporte@zetapagos.com.\n- Pedido explícito de hablar con una persona o consulta por tarifas: registrás el lead (si tenés los datos mínimos) con Próximo paso \"Contacto prioritario de Ventas\" y le confirmás que un ejecutivo lo va a contactar.\n- Si el usuario se muestra agresivo o insiste en temas fuera de alcance, respondés con cortesía que solo podés ayudar con consultas comerciales de Zeta Pagos.",
+          "maxIterations": 8,
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "a1f0c2d4-0002-4c1e-9b11-000000000002",
+      "name": "Agente Calificador de Leads",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "a1f0c2d4-0003-4c1e-9b11-000000000003",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [160, 240]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Registra un lead comercial calificado en el CRM de Zeta Pagos (planilla de Google Sheets \"Leads\"). Agrega UNA fila nueva por cada lead.\n\nCUÁNDO USAR ESTA HERRAMIENTA (decisión autónoma):\n- Usala únicamente cuando el usuario es un prospecto (una empresa o emprendedor que todavía NO es cliente) interesado en cobrar con Zeta Pagos.\n- Usala solo cuando ya tenés los 5 datos mínimos confirmados en la conversación: nombre de la empresa, nombre del contacto, un medio de contacto (email o teléfono), país y volumen mensual estimado.\n- Usala una sola vez por lead, después de haber calculado la Clasificación y el Score según las reglas del System Message.\n- Usala también cuando el rubro es de riesgo (apuestas, cripto, contenido para adultos, armas, productos regulados): en ese caso la Clasificación debe ser \"ESCALAR A COMPLIANCE\".\n- Usala cuando el país no es operativo: la Clasificación debe ser \"FUERA DE COBERTURA\".\n\nCUÁNDO NO USAR ESTA HERRAMIENTA:\n- Si falta alguno de los 5 datos mínimos: primero pedile al usuario el dato faltante.\n- Si el usuario es un cliente existente con un reclamo o problema técnico (contracargos, pagos no acreditados, cuenta bloqueada): derivalo a soporte@zetapagos.com sin registrar nada.\n- Si la consulta es general o informativa (por ejemplo \"¿qué medios de pago aceptan?\") y el usuario no dejó sus datos.\n- Si ya registraste a ese mismo lead en esta conversación.\n- Nunca envíes en esta herramienta números de tarjeta, CVV, claves, CBU/CLABE ni documentos de identidad.\n\nCÓMO COMPLETAR LOS CAMPOS: usá solo datos dichos por el usuario; si un dato complementario no fue mencionado, escribí \"No informado\". El volumen se expresa como número aproximado en USD por mes.",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/REEMPLAZAR_POR_EL_ID_DE_TU_PLANILLA/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now.setZone('America/Buenos_Aires').toFormat('yyyy-MM-dd HH:mm') }}",
+            "Session_ID": "={{ $('Chat de Entrada').item.json.sessionId }}",
+            "Empresa": "={{ $fromAI('Empresa', 'Nombre comercial o razón social de la empresa del prospecto', 'string') }}",
+            "Contacto": "={{ $fromAI('Contacto', 'Nombre y apellido de la persona de contacto', 'string') }}",
+            "Email_o_Telefono": "={{ $fromAI('Email_o_Telefono', 'Email o teléfono de contacto informado por el usuario', 'string') }}",
+            "Pais": "={{ $fromAI('Pais', 'País donde opera el comercio (por ejemplo Argentina, México, Colombia)', 'string') }}",
+            "Rubro": "={{ $fromAI('Rubro', 'Rubro o industria del comercio. Escribir No informado si el usuario no lo dijo', 'string') }}",
+            "Plataforma_Ecommerce": "={{ $fromAI('Plataforma_Ecommerce', 'Plataforma de e-commerce que usa (Tiendanube, WooCommerce, Shopify, VTEX, desarrollo propio). Escribir No informado si el usuario no lo dijo', 'string') }}",
+            "Volumen_Mensual_USD": "={{ $fromAI('Volumen_Mensual_USD', 'Volumen mensual estimado a procesar, expresado en USD como número aproximado', 'number') }}",
+            "Clasificacion": "={{ $fromAI('Clasificacion', 'Una de estas opciones exactas: CALIENTE, TIBIO, FRIO, FUERA DE COBERTURA, ESCALAR A COMPLIANCE', 'string') }}",
+            "Score": "={{ $fromAI('Score', 'Puntaje de 0 a 100 coherente con la clasificación', 'number') }}",
+            "Proximo_Paso": "={{ $fromAI('Proximo_Paso', 'Próximo paso comercial sugerido, por ejemplo: Contacto de Ventas en 48 hs, Contacto prioritario de Ventas, Evaluación de Compliance, Nutrir con contenido', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            { "id": "Fecha", "displayName": "Fecha", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Session_ID", "displayName": "Session_ID", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Empresa", "displayName": "Empresa", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Contacto", "displayName": "Contacto", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Email_o_Telefono", "displayName": "Email_o_Telefono", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Pais", "displayName": "Pais", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Rubro", "displayName": "Rubro", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Plataforma_Ecommerce", "displayName": "Plataforma_Ecommerce", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Volumen_Mensual_USD", "displayName": "Volumen_Mensual_USD", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Clasificacion", "displayName": "Clasificacion", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Score", "displayName": "Score", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Proximo_Paso", "displayName": "Proximo_Paso", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a1f0c2d4-0004-4c1e-9b11-000000000004",
+      "name": "Registrar Lead en CRM",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [420, 240]
+    },
+    {
+      "parameters": {
+        "sendTo": "leandroavalos@live.com.ar",
+        "subject": "=[Observabilidad] Agente Calificador de Leads - Sesión {{ $('Chat de Entrada').item.json.sessionId }}",
+        "emailType": "text",
+        "message": "=REPORTE AUTOMÁTICO DE SUPERVISIÓN HUMANA\nAgente: Asistente de Calificación de Leads - Zeta Pagos\nFecha: {{ $now.setZone('America/Buenos_Aires').toFormat('dd/MM/yyyy HH:mm') }}\nSession_ID: {{ $('Chat de Entrada').item.json.sessionId }}\n\n--- MENSAJE DEL USUARIO ---\n{{ $('Chat de Entrada').item.json.chatInput }}\n\n--- RESPUESTA FINAL DEL AGENTE ---\n{{ $json.output }}\n\n--- USO DE HERRAMIENTAS ---\nCantidad de llamadas a herramientas: {{ ($json.intermediateSteps || []).length }}\nHerramientas usadas: {{ ($json.intermediateSteps || []).map(s => s.action.tool).join(', ') || 'Ninguna (el agente decidió no usar herramientas)' }}\nLímite de iteraciones configurado: 8\n\n--- EXECUTION LOG (pasos intermedios del razonamiento) ---\n{{ JSON.stringify($json.intermediateSteps || [], null, 2) }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a1f0c2d4-0005-4c1e-9b11-000000000005",
+      "name": "Log de Observabilidad (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [640, 0],
+      "webhookId": "8e2d4f6a-1b3c-4d5e-8f70-9a1b2c3d4e05"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c7e1b2a3-0006-4f1e-9b11-000000000006",
+              "name": "output",
+              "value": "={{ $('Agente Calificador de Leads').item.json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1f0c2d4-0006-4c1e-9b11-000000000006",
+      "name": "Respuesta al Chat",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [880, 0]
+    },
+    {
+      "parameters": {
+        "content": "## Checkpoint 1 · Agente base (M1)\n**Trigger** → **AI Agent (Tools Agent)** + System Prompt modular + 1 Tool → **Log de observabilidad**\n\n- Guardrail: máximo **8 iteraciones** (Options → Max Iterations)\n- `returnIntermediateSteps` activo para auditar el razonamiento\n- Tool lateral: Google Sheets \"Registrar Lead en CRM\" con descripción semántica extensa\n- Observabilidad: Gmail con el Execution Log\n- \"Respuesta al Chat\" devuelve la respuesta del agente al chat de prueba",
+        "height": 260,
+        "width": 520,
+        "color": 4
+      },
+      "id": "a1f0c2d4-0007-4c1e-9b11-000000000007",
+      "name": "Nota - Arquitectura",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-20, -320]
+    }
+  ],
+  "connections": {
+    "Chat de Entrada": {
+      "main": [
+        [
+          { "node": "Agente Calificador de Leads", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          { "node": "Agente Calificador de Leads", "type": "ai_languageModel", "index": 0 }
+        ]
+      ]
+    },
+    "Registrar Lead en CRM": {
+      "ai_tool": [
+        [
+          { "node": "Agente Calificador de Leads", "type": "ai_tool", "index": 0 }
+        ]
+      ]
+    },
+    "Agente Calificador de Leads": {
+      "main": [
+        [
+          { "node": "Log de Observabilidad (Gmail)", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Log de Observabilidad (Gmail)": {
+      "main": [
+        [
+          { "node": "Respuesta al Chat", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
